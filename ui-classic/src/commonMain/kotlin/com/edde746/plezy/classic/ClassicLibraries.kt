@@ -35,8 +35,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.lazy.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.runtime.snapshotFlow
 import com.edde746.plezy.app.AppSession
 import com.edde746.plezy.presentation.browse.LoadState
@@ -306,6 +307,7 @@ private fun ClassicFolderList(store: LibrariesScreenStore, browse: LibraryBrowse
     when (tree.load) {
         LoadState.LOADING -> LoadingState()
         LoadState.ERROR -> ErrorState(tree.error.orEmpty(), onRetry = browse::reload)
+        LoadState.EMPTY -> EmptyState(T.libraries.thisLibraryIsEmpty, icon = PlezyIcons.Folder)
         LoadState.CONTENT -> LazyColumn(
             Modifier.fillMaxSize(),
             contentPadding = PaddingValues(start = dimens.gutter, end = dimens.gutter, bottom = 8.dp),
