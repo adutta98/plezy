@@ -79,6 +79,7 @@ fun ClassicShell(app: AppSession) {
                                     Route.Explore -> ClassicExplore(app, route)
                                     Route.Search -> ClassicSearch(app, route)
                                     Route.Downloads -> ClassicDownloads(app)
+                                    Route.LiveTv -> ClassicLiveTv(app)
                                     else -> RouteContent(app, route)
                                 }
                             }
