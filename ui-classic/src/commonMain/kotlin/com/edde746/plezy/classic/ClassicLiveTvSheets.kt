@@ -152,7 +152,7 @@ internal fun ClassicRecordOptionsSheet(store: RecordOptionsStore) {
     PlezySheet(onDismiss = store::cancel, title = state.title, probe = "classic.liveTv.recordOptions") {
         Text(state.subtitle, Modifier.padding(horizontal = 8.dp), style = MaterialTheme.typography.bodyMedium, color = PlezyColors.TextMuted)
         Column(
-            Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(vertical = LocalPlezyDimens.current.focusReach),
+            Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(vertical = LocalPlezyDimens.current.sectionSpacing),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (state.entries.size > 1) {
@@ -264,7 +264,7 @@ internal fun ClassicGuideSearchSheet(search: GuideSearchUiState, store: LiveTvSt
             onSubmit = { store.submitSearch(); true },
         )
         Spacer(Modifier.height(8.dp))
-        LazyColumn(Modifier.weight(1f, fill = false).heightIn(min = 120.dp), contentPadding = PaddingValues(vertical = LocalPlezyDimens.current.focusReach), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        LazyColumn(Modifier.weight(1f, fill = false).heightIn(min = 120.dp), contentPadding = PaddingValues(vertical = LocalPlezyDimens.current.sectionSpacing), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             if (search.channels.isNotEmpty()) {
                 item(key = "channels") { ClassicSheetSectionLabel(search.channelsLabel) }
                 itemsIndexed(search.channels, key = { _, row -> "channel:${row.channel.serverId}:${row.channel.key}" }) { _, row ->
@@ -325,10 +325,10 @@ private fun ClassicSearchResultRow(title: String, subtitle: String?, logo: Artwo
 @Composable
 internal fun ClassicReorderFavoritesSheet(reorder: ReorderFavoritesUiState, store: LiveTvStore, logo: (serverId: String?, thumb: String?) -> Artwork?) {
     PlezySheet(onDismiss = store::closeReorder, title = reorder.title, probe = "classic.liveTv.reorder") {
-        LazyColumn(Modifier.weight(1f, fill = false), contentPadding = PaddingValues(vertical = LocalPlezyDimens.current.focusReach), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        LazyColumn(Modifier.weight(1f, fill = false), contentPadding = PaddingValues(vertical = LocalPlezyDimens.current.sectionSpacing), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             itemsIndexed(reorder.rows, key = { _, row -> row.key }) { index, row ->
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    PlezySurface(onClick = null, modifier = Modifier.weight(1f), color = Color.Transparent, grows = false) {
+                    PlezySurface(onClick = {}, modifier = Modifier.weight(1f), color = Color.Transparent, grows = false) {
                         Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             ClassicChannelLogo(logo(row.serverId, row.thumb), Modifier.size(40.dp))
                             ClassicRowText(row.title, row.number, Modifier.weight(1f))
