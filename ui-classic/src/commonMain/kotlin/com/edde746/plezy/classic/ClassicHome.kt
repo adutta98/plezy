@@ -82,12 +82,12 @@ fun ClassicHome(app: AppSession, route: Route) {
             LazyColumn(
                 Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(top = 8.dp, bottom = dimens.sectionSpacing),
-                verticalArrangement = Arrangement.spacedBy(dimens.shelfSpacing),
+                verticalArrangement = Arrangement.spacedBy(dimens.sectionSpacing),
             ) {
+                val cw = state.continueWatching
                 when {
-                    state.continueWatching != null ->
-                        item(key = "cw") { ClassicHubRow(store, state.continueWatching) }
-                    state.load == LoadState.LOADING -> items(LOADING_SHELVES, key = { "loading$_" }) {
+                    cw != null -> item(key = "cw") { ClassicHubRow(store, cw) }
+                    state.load == LoadState.LOADING -> items(LOADING_SHELVES, key = { index -> "loading$index" }) {
                         LoadingShelf(T.discover.continueWatching, shape = state.loadingShape)
                     }
                 }
@@ -106,7 +106,7 @@ fun ClassicHome(app: AppSession, route: Route) {
                         itemsIndexed(state.hubs, key = { _, hub -> hub.id }, contentType = { _, _ -> "shelf" }) { _, hub ->
                             ClassicHubRow(store, hub)
                         }
-                        if (state.hubsLoading) items(LOADING_SHELVES, key = { "hubs-loading$_" }) { LoadingShelf("") }
+                        if (state.hubsLoading) items(LOADING_SHELVES, key = { index -> "hubs-loading$index" }) { LoadingShelf("") }
                     }
                 }
             }
