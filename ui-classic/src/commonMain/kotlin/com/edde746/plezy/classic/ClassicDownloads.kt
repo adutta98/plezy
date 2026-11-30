@@ -37,7 +37,7 @@ import com.edde746.plezy.app.playDownloaded
 import com.edde746.plezy.model.MediaItem
 import com.edde746.plezy.model.MediaKind
 import com.edde746.plezy.model.ServerId
-import com.edde746.plezy.presentation.browse.Artwork
+import com.edde746.plezy.image.Artwork
 import com.edde746.plezy.presentation.browse.MediaCardUi
 import com.edde746.plezy.presentation.browse.PlaceholderKind
 import com.edde746.plezy.presentation.downloads.DownloadsContent
