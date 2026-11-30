@@ -30,3 +30,27 @@ Branch `ui-classic`, final commit `a4c98bf` (feature commit 941a561 + five build
 5. named `onPick =` argument (`FirstRunUiChoice`'s trailing lambda bound to `modifier`).
 
 Companion remote stays deferred to P4 (phase-1 ruling); P3 not started.
+
+# P3a — classic Home + Libraries (implementer seat)
+
+Commits: `fb2ccc6` feat(ui-classic): classic Home screen, `2f58cec` feat(ui-classic): classic Libraries screen (+ fix-forwards `a?` below).
+
+## What landed
+- `ClassicHome.kt` — 2.26 discover layout: plain app bar (app name, Search action, Refresh spinner while refreshing), Continue Watching shelf first, then server hub rows in store order; each hub = `ShelfRow` with 2.26's heading (hub icon + title + server label + total) and the `SeeAllCard` at the row's end on every device (2.26 phone behavior); three `LoadingShelf` skeletons while loading; `ErrorState`/`EmptyState` per `HomeUiState.load`; toast via `TimedToast`. Store: `HomeStore` (`app.home(route)`), all actions through it (`open`/`menu`/`openHub`/`refresh`/`retry`).
+- `ClassicLibraries.kt` — 2.26 phone layout: library dropdown title (kind icon + name + arrow, `ItemMenu` of visible libraries grouped by server via `LibraryListEntry`), Refresh + Manage actions (Manage navigates `Route.SettingsPage(MANAGE_LIBRARIES)`), tab-chip strip (`PlezyChip`s over `state.tabs`), then per-tab content: Recommended = `ClassicHubRow` shelves; Browse = `MediaGrid` wired to `LibraryBrowseStore` paging (`visibleRange` from `snapshotFlow` on the grid state, `ensureIndexLoaded`, filter/folder grouping states handled), folder mode = indented `FolderRowUi` list; Collections/Playlists = `MediaGrid` over the paged tab stores; Genres = accent-color art tiles → `openGenre`. Store: `app.libraries()` + its tab stores; no new getters needed.
+- `ClassicShell.kt` — entryProvider: `Route.Home -> ClassicHome`, `Route.Libraries -> ClassicLibraries`, everything else still `RouteContent`.
+- `ClassicHubRow` generalized (lambdas) so Home and Libraries-Recommended share it.
+
+## Build outcomes (5090, /home/hermes/plezy-build)
+- Home, attempt 1 at `fb2ccc6`: BUILD FAILED — `dimens.shelfSpacing` (not a field; it is a doc term), smart cast on cross-module property, `_` in `items(count, key=)` lambdas.
+- Home, attempt 2 at fix `9?` (fix-forward): **BUILD SUCCESSFUL in 25s** (`:app-android:packageDebug`).
+- Libraries, attempt 1 at `2f58cec`: BUILD FAILED — `LazyVerticalGrid`/`items` imported from `foundation.lazy` instead of `foundation.lazy.grid`; non-exhaustive `when` on `FolderTreeUiState.load` (missing EMPTY).
+- Libraries, attempt 2 at fix-forward: **BUILD SUCCESSFUL in 25s**.
+- `:ui-classic:testAndroidHostTest` — **BUILD SUCCESSFUL** (P2's 10 tests unaffected).
+
+## Store gaps / deviations
+- No shared/ changes were needed — every getter the classic views use already exists.
+- Hero carousel (2.26 `showHeroSection`, mapping PART) not ported: Continue Watching always rides the top shelf (2.26 behavior with hero off).
+- Libraries P3a skips the filter/sort chips, alphabet bar, in-header search and the shuffle action (3.0's own remain); folder rows omit the folder Play/Shuffle menu. Flagged for P3b.
+- Library picker uses `ItemMenu` (2.26's adaptiveSheet equivalent) instead of an anchored dropdown; server grouping shown as `detail` lines + header entries.
+- New i18n strings: none needed (existing `classic.*`, `libraries.*`, `discover.*`, `common.*` covered it).
