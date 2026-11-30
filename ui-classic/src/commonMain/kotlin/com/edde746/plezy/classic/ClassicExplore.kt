@@ -95,8 +95,8 @@ fun ClassicExplore(app: AppSession, route: Route) {
     val rows = (state.body as? ExploreBody.Rows)?.rows.orEmpty()
     val hubs = remember(rows, posterPx) { rows.map { it.toHubUi(posterPx, backdropPx) } }
     val shelfItems = remember(rows) { rows.flatMap { it.hub.items } }
-    val openCard = { card: MediaCardUi ->
-        shelfItems.firstOrNull { it.id == card.id }?.catalogItem?.let(actions::open)
+    val openCard: (MediaCardUi) -> Unit = { card: MediaCardUi ->
+        shelfItems.firstOrNull { it.id == card.id }?.catalogItem?.let { actions.open(it) }
     }
     val openMenu = { card: MediaCardUi ->
         shelfItems.firstOrNull { it.id == card.id }?.catalogItem?.let { menu.open(it, card.id) }
@@ -175,7 +175,7 @@ private fun ClassicCatalogSearch(body: CatalogSearchBody, actions: CatalogCardAc
         is CatalogSearchBody.Empty -> EmptyState(body.text, icon = PlezyIcons.Search)
         is CatalogSearchBody.Results -> {
             val appearance = LocalAppearance.current
-            val cards = remember(body.items, posterPx) { body.items.mapNotNull { it.toCatalogCard(posterPx, 0) to it } }
+            val cards = remember(body.items, posterPx) { body.items.mapNotNull { item -> item.toCatalogCard(posterPx, 0)?.let { Pair(it, item) } } }
             LazyVerticalGrid(
                 columns = mediaGridCells(CardShape.POSTER, appearance),
                 modifier = Modifier.fillMaxSize(),
@@ -186,7 +186,7 @@ private fun ClassicCatalogSearch(body: CatalogSearchBody, actions: CatalogCardAc
                 items(cards, key = { (_, item) -> item.id }) { (card, item) ->
                     PosterCard(
                         card,
-                        onClick = { item.catalogItem?.let(actions::open) },
+                        onClick = { item.catalogItem?.let { actions.open(it) } },
                         modifier = Modifier.fillMaxWidth(),
                         onLongClick = { item.catalogItem?.let { entry -> menu.open(entry, card.id) } },
                     )

@@ -53,11 +53,11 @@ import com.edde746.plezy.ui.components.PlezyButton
 import com.edde746.plezy.ui.components.PlezyChip
 import com.edde746.plezy.ui.components.PlezyIconButton
 import com.edde746.plezy.ui.components.PlezySurface
-import com.edde746.plezy.ui.components.RemoteImage
 import com.edde746.plezy.ui.components.SectionTitle
 import com.edde746.plezy.ui.components.SourceLine
 import com.edde746.plezy.ui.components.TimedToast
 import com.edde746.plezy.ui.components.rowArtworkWidth
+import com.edde746.plezy.ui.image.RemoteImage
 import com.edde746.plezy.ui.icons.PlezyIcons
 import com.edde746.plezy.ui.theme.LocalAppearance
 import com.edde746.plezy.ui.theme.LocalPlezyDimens
