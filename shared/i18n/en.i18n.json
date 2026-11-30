@@ -184,7 +184,19 @@
       "nothingToRestore": "No Theme & Icon Pack purchase was found for this store account."
     }
   },
+  "classic": {
+    "firstRunTitle": "Choose an interface",
+    "firstRunBody": "Plezy 3.0 has a redesigned interface. You can keep the familiar 2.26 look instead, and change this any time in Settings under Appearance.",
+    "nativeTitle": "Modern",
+    "nativeDescription": "The redesigned 3.0 interface.",
+    "classicTitle": "Classic",
+    "classicDescription": "The familiar 2.26 layout.",
+    "comingSoon": "This screen still uses its 3.0 look inside the classic interface."
+  },
   "settings": {
+    "uiMode": "Interface",
+    "uiModeNative": "Modern",
+    "uiModeClassic": "Classic",
     "title": "Settings",
     "supportDeveloper": "Support Plezy",
     "supportDeveloperDescription": "Donate via Liberapay to fund development",

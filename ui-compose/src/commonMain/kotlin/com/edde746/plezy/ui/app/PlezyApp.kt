@@ -287,6 +287,7 @@ internal fun AppContent(app: AppSession) {
     val profileSession by app.profileSession.collectAsState()
     CompositionLocalProvider(LocalCastSender provides app.castSender) {
         key(profileSession) { ProfileContent(app) }
+        LocalFirstRunChoice.current?.invoke()
         CastOverlays(app)
     }
 }
@@ -294,7 +295,7 @@ internal fun AppContent(app: AppSession) {
 @Composable
 private fun ProfileContent(app: AppSession) {
     val gate = app.navigator.backStack.collectAsState().value.let(::accountGate)
-    if (gate) AccountShell(app) else ChromeContent(app)
+    if (gate) AccountShell(app) else LocalClassicChrome.current?.invoke(app) ?: ChromeContent(app)
 }
 
 /** The sign-in or the required profile picker holds [backStack]: the app isn't entered yet. */
@@ -565,9 +566,10 @@ private fun rememberScreenStates(navigator: PlezyNavigator): NavEntryDecorator<R
 /** A screen's key for its saved state ([rememberScreenStates]): its route's text, one per route, which Android saves. */
 private fun screenKey(route: Route): String = route.toString()
 
-/** The screen of [route] in [app]; the player shows the app's current playback ([PlayerRoute]). */
+/** The screen of [route] in [app]; the player shows the app's current playback ([PlayerRoute]). Public so the
+ * classic (2.26) skin (`ui-classic`) can draw the same screens under its own chrome. */
 @Composable
-private fun RouteContent(app: AppSession, route: Route) {
+fun RouteContent(app: AppSession, route: Route) {
     when (route) {
         Route.Home -> HomeScreen(app)
         Route.Libraries -> LibrariesDestination(app)

@@ -90,7 +90,7 @@ include(":shared", ":dev", ":ui-compose", ":mpv-jvm", ":app-desktop")
 project(":mpv-jvm").projectDir = file("desktop/mpv")
 project(":app-desktop").projectDir = file("desktop/app")
 if (androidEnabled) {
-    include(":mpv-android", ":app-android", ":baselineprofile")
+    include(":mpv-android", ":app-android", ":baselineprofile", ":ui-classic")
     project(":mpv-android").projectDir = file("android/mpv")
     project(":app-android").projectDir = file("android/app")
     project(":baselineprofile").projectDir = file("android/baselineprofile")

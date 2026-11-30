@@ -192,6 +192,8 @@ sentry {
 
 dependencies {
     implementation(project(":ui-compose"))
+    // The classic (2.26) skin's chrome, chosen by the `ui_mode` setting (PlezyActivity's root switch).
+    implementation(project(":ui-classic"))
     implementation(project(":mpv-android"))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.ktx)

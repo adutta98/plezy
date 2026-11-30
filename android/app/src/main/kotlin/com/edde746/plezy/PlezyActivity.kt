@@ -15,13 +15,19 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.addCallback
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.InterceptPlatformTextInput
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import com.edde746.plezy.app.AppBootstrap
+import com.edde746.plezy.app.AppSession
+import com.edde746.plezy.classic.ClassicShell
+import com.edde746.plezy.classic.FirstRunUiChoice
 import com.edde746.plezy.crash.StartupFailedException
 import com.edde746.plezy.crash.StartupFailureRecord
 import com.edde746.plezy.crash.StartupMark
@@ -32,6 +38,9 @@ import com.edde746.plezy.downloads.android
 import com.edde746.plezy.downloads.android.AndroidDownloads
 import com.edde746.plezy.secrets.AndroidSecretStore
 import com.edde746.plezy.settings.AppSettings
+import com.edde746.plezy.settings.UiMode
+import com.edde746.plezy.ui.app.LocalClassicChrome
+import com.edde746.plezy.ui.app.LocalFirstRunChoice
 import com.edde746.plezy.ui.app.PlezyApp
 import com.edde746.plezy.ui.app.PlezyRoot
 import com.edde746.plezy.ui.app.StartupFailureScreen
@@ -40,6 +49,7 @@ import com.edde746.plezy.ui.components.appArea
 import com.edde746.plezy.ui.probe.LocalLayoutProbe
 import com.edde746.plezy.ui.probe.LocalPerfProbe
 import com.edde746.plezy.ui.theme.PlezyTheme
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 
 /**
@@ -140,15 +150,45 @@ class PlezyActivity : ComponentActivity() {
                 boot.graph.data.deviceSettings.observe(AppSettings.rotationLocked).collect { playerOrientation?.rotationLockChanged(it) }
             }
         }
+        // The interface skin follows the `ui_mode` setting: null once read means never chosen, which shows the
+        // first-run choice over the app. The choice writes the setting; this flow then swaps the chrome in place.
+        // `uiModeRead` keeps the choice off screen until the setting has actually been read.
+        val uiMode = MutableStateFlow<UiMode?>(null)
+        val uiModeRead = MutableStateFlow(false)
+        boot?.let { boot ->
+            lifecycleScope.launch {
+                boot.graph.data.deviceSettings.observe(AppSettings.uiMode).collect {
+                    uiMode.value = it
+                    uiModeRead.value = true
+                }
+            }
+        }
         // A link that launched the app; not again when the activity is recreated or relaunched from Recents.
         if (savedInstanceState == null && intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) openLink(intent)
 
         setContent {
+            val mode by uiMode.collectAsState()
+            val modeRead by uiModeRead.collectAsState()
+            // The product's interface: `classic` the classic (2.26) skin's chrome, in place of 3.0's own;
+            // `firstRun` the choice of the two while the setting is unset. A dev launch keeps 3.0's chrome.
+            val classic: (@Composable (AppSession) -> Unit)? =
+                if (product != null && mode == UiMode.CLASSIC) { app -> ClassicShell(app) } else null
+            val firstRun: (@Composable () -> Unit)? = if (product != null && modeRead && mode == null) {
+                {
+                    FirstRunUiChoice { chosen ->
+                        boot?.let { boot ->
+                            lifecycleScope.launch { boot.graph.data.deviceSettings.set(AppSettings.uiMode, chosen) }
+                        }
+                    }
+                }
+            } else null
             InterceptPlatformTextInput(UnaskedFocusActions) {
                 CompositionLocalProvider(
                     LocalLayoutProbe provides launch?.probe,
                     LocalPerfProbe provides launch?.perfProbe,
                     LocalKeepsSemantics provides keepsSemantics(launch),
+                    LocalClassicChrome provides classic,
+                    LocalFirstRunChoice provides firstRun,
                 ) {
                     val modifier = Modifier.windowInsetsPadding(WindowInsets.appArea)
                     if (failure != null) {

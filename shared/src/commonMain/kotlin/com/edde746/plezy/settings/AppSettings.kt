@@ -92,6 +92,9 @@ object AppSettings {
     /** Android's visual effects budget. */
     val visualEffects = setting("visual_effects", VisualEffects.AUTO, VisualEffects.serializer(), R_E)
 
+    /** Which interface the app shows; null while never chosen (the first run asks). */
+    val uiMode = AppSetting<UiMode?>("ui_mode", null, UiMode.serializer().nullable, policy = R_E)
+
     /** Checking for a new release as the app opens (desktop builds that update themselves). */
     val autoCheckUpdatesOnStartup = bool("auto_check_updates_on_startup", true, R_E)
 

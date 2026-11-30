@@ -8,6 +8,7 @@ import com.edde746.plezy.settings.AppSettings
 import com.edde746.plezy.settings.ContinueWatchingAction
 import com.edde746.plezy.settings.EpisodeAction
 import com.edde746.plezy.settings.GridSpacing
+import com.edde746.plezy.settings.UiMode
 import com.edde746.plezy.settings.ViewMode
 import com.edde746.plezy.settings.VisualEffects
 import com.edde746.plezy.strings.T
@@ -34,6 +35,7 @@ internal class AppearancePage(
         start(
             listOf(
                 AppSettings.themeMode, AppSettings.customThemePalette, AppSettings.visualEffects, AppSettings.viewMode,
+                AppSettings.uiMode,
                 AppSettings.libraryDensity, AppSettings.gridSpacing, AppSettings.episodePosterMode, AppSettings.showEpisodeNumberOnCards,
                 AppSettings.showSeasonPostersOnTabs, AppSettings.hideSpoilers, AppSettings.showWatchedIndicators, AppSettings.tvFullCardLayout,
                 AppSettings.focusGlow, AppSettings.continueWatchingAction,
@@ -53,6 +55,11 @@ internal class AppearancePage(
         val custom = value(AppSettings.customThemePalette)?.let(Palette::of)
         val theme = AppTheme.resolve(value(AppSettings.themeMode), custom, unlocked, tv).mode
         val display = listOfNotNull(
+            rows.choice(
+                UI_MODE, T.settings.uiMode,
+                choices(UiMode.entries, ::uiModeLabel),
+                value(AppSettings.uiMode) ?: UiMode.NATIVE, SettingIcon.LAYERS,
+            ) { write(AppSettings.uiMode, it) },
             rows.page(THEME, T.settings.theme, null, SettingIcon.PALETTE, SettingsPageId.THEME, valueLabel = themeLabel(theme)),
             if (facts.appIconsSupported) rows.slot(APP_ICON, SettingSlot.APP_ICON) else null,
             if (facts.android) {
@@ -146,6 +153,7 @@ internal class AppearancePage(
         const val VIEW_MODE = "view_mode"
         const val LIBRARY_DENSITY = "library_density"
         const val GRID_SPACING = "grid_spacing"
+        const val UI_MODE = "ui_mode"
         const val EPISODE_POSTER_MODE = "episode_poster_mode"
         const val SHOW_EPISODE_NUMBER = "show_episode_number_on_cards"
         const val SHOW_SEASON_POSTERS = "show_season_posters_on_tabs"
@@ -174,6 +182,8 @@ internal class AppearancePage(
             GridSpacing.NORMAL -> T.settings.gridSpacingNormal
             GridSpacing.SPACIOUS -> T.settings.gridSpacingSpacious
         }
+
+        private fun uiModeLabel(mode: UiMode) = if (mode == UiMode.NATIVE) T.settings.uiModeNative else T.settings.uiModeClassic
 
         private fun episodePosterLabel(mode: EpisodePosterMode) = when (mode) {
             EpisodePosterMode.SERIES_POSTER -> T.settings.seriesPoster

@@ -40,6 +40,16 @@ enum class StartupSection {
     @SerialName("search") SEARCH,
 }
 
+/**
+ * Which interface the app shows ([AppSettings.uiMode]): [NATIVE] the 3.0 design, [CLASSIC] the classic (2.26) skin
+ * drawn by `ui-classic`. The setting is unset (null) until the first run asks.
+ */
+@Serializable
+enum class UiMode {
+    @SerialName("native") NATIVE,
+    @SerialName("classic") CLASSIC,
+}
+
 /** The gap between cards in media grids ([AppSettings.gridSpacing]). */
 @Serializable
 enum class GridSpacing {
