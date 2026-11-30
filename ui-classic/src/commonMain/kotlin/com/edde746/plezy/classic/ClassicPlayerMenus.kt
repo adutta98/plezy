@@ -3,6 +3,7 @@ package com.edde746.plezy.classic
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -146,7 +147,7 @@ fun ClassicPlayerMenus(state: PlayerUiState, send: (PlayerCommand) -> Unit) {
 
 /** A scrolling menu list: the sheet's entries, with room at its edges. */
 @Composable
-private fun MenuList(content: LazyListScope.() -> Unit) {
+private fun ColumnScope.MenuList(content: LazyListScope.() -> Unit) {
     LazyColumn(
         Modifier.fillMaxWidth().weight(1f, fill = false),
         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
@@ -157,7 +158,7 @@ private fun MenuList(content: LazyListScope.() -> Unit) {
 
 /** The audio tracks — the server's source tracks while it transcodes — then the delay and the audio settings. */
 @Composable
-private fun AudioMenu(state: PlayerUiState, send: (PlayerCommand) -> Unit) {
+private fun ColumnScope.AudioMenu(state: PlayerUiState, send: (PlayerCommand) -> Unit) {
     val source = state.sourceAudioTracks.isNotEmpty()
     MenuList {
         items(if (source) state.sourceAudioTracks else state.audioTracks) { track ->
@@ -175,7 +176,7 @@ private fun AudioMenu(state: PlayerUiState, send: (PlayerCommand) -> Unit) {
 
 /** The subtitle tracks, then More subtitles, the search and the delay. */
 @Composable
-private fun SubtitleMenu(state: PlayerUiState, send: (PlayerCommand) -> Unit) {
+private fun ColumnScope.SubtitleMenu(state: PlayerUiState, send: (PlayerCommand) -> Unit) {
     MenuList {
         items(state.subtitleTracks) { track ->
             TrackRow(track, second = true, select = { send(PlayerCommand.SelectTrack(TrackKind.SUBTITLE, it.id)) }, send)
@@ -242,7 +243,7 @@ private fun DelayEntry(delay: DelayState, send: (PlayerCommand) -> Unit) {
 
 /** A page of choices — a pick sends the choice's command. */
 @Composable
-private fun ChoiceMenu(choices: List<OptionChoice>, send: (PlayerCommand) -> Unit, contentLabels: Boolean) {
+private fun ColumnScope.ChoiceMenu(choices: List<OptionChoice>, send: (PlayerCommand) -> Unit, contentLabels: Boolean) {
     MenuList {
         items(choices) { choice ->
             SheetOption(
@@ -259,7 +260,7 @@ private fun ChoiceMenu(choices: List<OptionChoice>, send: (PlayerCommand) -> Uni
 
 /** The settings: first Lock screen where the classic bar has none, then the options in the store's order (Watch Together stays 3.0's). */
 @Composable
-private fun OptionMenu(state: PlayerUiState, send: (PlayerCommand) -> Unit) {
+private fun ColumnScope.OptionMenu(state: PlayerUiState, send: (PlayerCommand) -> Unit) {
     MenuList {
         item {
             state.lockLabel?.let { label ->
@@ -370,7 +371,7 @@ private fun SpeedControlPage(speed: SpeedControl, send: (PlayerCommand) -> Unit)
 
 /** The sleep timer: the running timer's banner (its text, extend and Cancel) over its choices. */
 @Composable
-private fun SleepTimerMenu(state: PlayerUiState, send: (PlayerCommand) -> Unit) {
+private fun ColumnScope.SleepTimerMenu(state: PlayerUiState, send: (PlayerCommand) -> Unit) {
     MenuList {
         state.sleepTimer?.let { banner ->
             item {
@@ -394,7 +395,7 @@ private fun SleepTimerMenu(state: PlayerUiState, send: (PlayerCommand) -> Unit) 
 
 /** The shaders: its presets, each imported one with a delete button that asks first, and an entry importing a shader. */
 @Composable
-private fun ShaderMenu(state: PlayerUiState, send: (PlayerCommand) -> Unit) {
+private fun ColumnScope.ShaderMenu(state: PlayerUiState, send: (PlayerCommand) -> Unit) {
     val platform = LocalPlezyPlatform.current
     var deleting by remember { mutableStateOf<OptionChoice?>(null) }
     MenuList {
@@ -456,7 +457,7 @@ private fun ShaderMenu(state: PlayerUiState, send: (PlayerCommand) -> Unit) {
 
 /** The subtitle search: the language (its list opening in place), the title searched (each edit goes to the store, which searches once typing pauses; the keyboard's Search searches at once), the results and the outcome. */
 @Composable
-private fun SubtitleSearchMenu(state: PlayerUiState, send: (PlayerCommand) -> Unit) {
+private fun ColumnScope.SubtitleSearchMenu(state: PlayerUiState, send: (PlayerCommand) -> Unit) {
     val search = state.subtitleSearch ?: return
     var picking by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf(search.title) }
@@ -506,7 +507,7 @@ private fun SubtitleSearchMenu(state: PlayerUiState, send: (PlayerCommand) -> Un
 
 /** The versions and the qualities, one list, each under its heading where both show. */
 @Composable
-private fun VersionsMenu(state: PlayerUiState, send: (PlayerCommand) -> Unit) {
+private fun ColumnScope.VersionsMenu(state: PlayerUiState, send: (PlayerCommand) -> Unit) {
     val menu = state.versions ?: return
     val both = menu.showsVersions && menu.qualities.isNotEmpty()
     MenuList {
@@ -527,7 +528,7 @@ private fun VersionsMenu(state: PlayerUiState, send: (PlayerCommand) -> Unit) {
 
 /** The file info: every version's overview, files, streams, attachments and delivery, one card at a time. (The 24-hour clock's setting is internal to ui-compose; this always reads 24-hour.) */
 @Composable
-private fun FileInfoMenu(state: PlayerUiState) {
+private fun ColumnScope.FileInfoMenu(state: PlayerUiState) {
     val info = state.fileInfo ?: return
     val page = info.info?.let { FileInfoSections.page(it, info.title, use24HourClock = true) }
     MenuList {
