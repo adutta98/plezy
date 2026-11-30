@@ -46,6 +46,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.distinctUntilChanged
 import com.edde746.plezy.app.AppSession
 import com.edde746.plezy.model.FilterEditorKind
 import com.edde746.plezy.model.LibraryFilter
@@ -400,16 +401,18 @@ private fun ClassicItemsGrid(state: BrowseUiState, browse: LibraryBrowseStore, s
     val grid = rememberLazyGridState()
     val scope = rememberCoroutineScope()
     LaunchedEffect(browse, grid) {
-        snapshotFlow { grid.layoutInfo.visibleItemsInfo }.collect { shown ->
-            if (shown.isNotEmpty()) {
-                browse.visibleRange(shown.first().index, shown.size)
-                val firstRow = shown.first().offsetY
-                browse.setLayout(
-                    shown.count { it.offsetY == firstRow }.coerceAtLeast(1),
-                    shown.map { it.offsetY }.distinct().size.coerceAtLeast(1),
-                )
-            }
-        }
+        snapshotFlow {
+            val info = grid.layoutInfo
+            val cell = info.visibleItemsInfo.firstOrNull() ?: return@snapshotFlow null
+            info.maxSpan.coerceAtLeast(1) to (info.viewportSize.height / (cell.size.height + info.mainAxisItemSpacing).coerceAtLeast(1)).coerceAtLeast(1)
+        }.collect { geometry -> geometry?.let { (columns, rows) -> browse.setLayout(columns, rows) } }
+    }
+    LaunchedEffect(browse, grid) {
+        snapshotFlow { grid.isScrollInProgress }.distinctUntilChanged().collect(browse::setScrolling)
+    }
+    LaunchedEffect(browse, grid) {
+        snapshotFlow { grid.firstVisibleItemIndex to grid.layoutInfo.visibleItemsInfo.size }
+            .distinctUntilChanged().collect { (first, count) -> browse.visibleRange(first, count) }
     }
     LaunchedEffect(browse) { browse.jumps.collect { grid.scrollToItem(it) } }
     val dimens = LocalPlezyDimens.current
