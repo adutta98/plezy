@@ -33,7 +33,7 @@ Companion remote stays deferred to P4 (phase-1 ruling); P3 not started.
 
 # P3a — classic Home + Libraries (implementer seat)
 
-Commits: `fb2ccc6` feat(ui-classic): classic Home screen, `2f58cec` feat(ui-classic): classic Libraries screen (+ fix-forwards `a?` below).
+Commits: `fb2ccc6` feat(ui-classic): classic Home screen, `2f58cec` feat(ui-classic): classic Libraries screen (+ fix-forwards `811d241`, `fd54040`).
 
 ## What landed
 - `ClassicHome.kt` — 2.26 discover layout: plain app bar (app name, Search action, Refresh spinner while refreshing), Continue Watching shelf first, then server hub rows in store order; each hub = `ShelfRow` with 2.26's heading (hub icon + title + server label + total) and the `SeeAllCard` at the row's end on every device (2.26 phone behavior); three `LoadingShelf` skeletons while loading; `ErrorState`/`EmptyState` per `HomeUiState.load`; toast via `TimedToast`. Store: `HomeStore` (`app.home(route)`), all actions through it (`open`/`menu`/`openHub`/`refresh`/`retry`).
@@ -43,7 +43,7 @@ Commits: `fb2ccc6` feat(ui-classic): classic Home screen, `2f58cec` feat(ui-clas
 
 ## Build outcomes (5090, /home/hermes/plezy-build)
 - Home, attempt 1 at `fb2ccc6`: BUILD FAILED — `dimens.shelfSpacing` (not a field; it is a doc term), smart cast on cross-module property, `_` in `items(count, key=)` lambdas.
-- Home, attempt 2 at fix `9?` (fix-forward): **BUILD SUCCESSFUL in 25s** (`:app-android:packageDebug`).
+- Home, attempt 2 at fix `811d241` (fix-forward): **BUILD SUCCESSFUL in 25s** (`:app-android:packageDebug`).
 - Libraries, attempt 1 at `2f58cec`: BUILD FAILED — `LazyVerticalGrid`/`items` imported from `foundation.lazy` instead of `foundation.lazy.grid`; non-exhaustive `when` on `FolderTreeUiState.load` (missing EMPTY).
 - Libraries, attempt 2 at fix-forward: **BUILD SUCCESSFUL in 25s**.
 - `:ui-classic:testAndroidHostTest` — **BUILD SUCCESSFUL** (P2's 10 tests unaffected).
