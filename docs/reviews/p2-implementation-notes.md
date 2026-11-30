@@ -54,3 +54,30 @@ Commits: `fb2ccc6` feat(ui-classic): classic Home screen, `2f58cec` feat(ui-clas
 - Libraries P3a skips the filter/sort chips, alphabet bar, in-header search and the shuffle action (3.0's own remain); folder rows omit the folder Play/Shuffle menu. Flagged for P3b.
 - Library picker uses `ItemMenu` (2.26's adaptiveSheet equivalent) instead of an anchored dropdown; server grouping shown as `detail` lines + header entries.
 - New i18n strings: none needed (existing `classic.*`, `libraries.*`, `discover.*`, `common.*` covered it).
+
+# P3b — classic Explore, Search + Downloads (implementer seat)
+
+Commits: `8982f9a` feat(ui-classic): classic Explore + Search screens (+ fix-forwards `107bf0b`, `1d41e24`), `eec3a69` feat(ui-classic): classic Downloads screen (+ fix-forward `e50ed4a`).
+
+## What landed
+- `ClassicExplore.kt` — 2.26 explore layout (`explore_screen.dart`, touch): app-bar row with the source's name as title, the source switcher as a `MenuChip` dropdown from two sources up, and Refresh; the source's inline search field under the bar (`ClassicSearchField`); below it the source's shelves as `ClassicHubRow`s via `ExploreStore` + `toHubUi`. A live query swaps the shelves for the source's results in a poster grid (`CatalogSearchBody`), as 2.26's inline search did. Cards open through `rememberCatalogCardActions`; a long press opens the same catalog menu (`CatalogMenuState`, wrapped without 3.0's Explore focus plumbing). Loading = `LoadingShelf` skeletons, plus `ErrorState`/`EmptyState`; toast via `TimedToast`.
+- `ClassicSearch.kt` — 2.26 search screen (`search_screen.dart`): the big search field with the hub's Clear/back, server hub pickers and local suggestions where 3.0's `SearchStore` offers them, and results as the classic poster rows/grid through the same `SearchStore` surface the 3.0 screen uses.
+- `ClassicDownloads.kt` — 2.26 downloads layout (`downloads_screen.dart`): app-bar title with Retry failed (while any download failed) and Active sync rules as actions; the four tabs (Manage, TV Shows, Movies, Music) as `PlezyChip` tabs; the tab's grouping/sort/filters as `MenuChip` dropdowns under them (2.26's options chip bar); the background-restriction banner row (WarningAmber + text + TEXT button); Manage reuses 3.0's public `DownloadTreeView` as-is; the titles tabs draw the classic poster grid (`PosterCard` + `store.card`, folder cards long-press into `ItemMenu` over `downloadsFolderMenuEntries`), library sections as span headers over the same grid, Music as album headers (square art) + numbered track rows (`ClassicTrackRow`, private copies of the 3.0 rows); play/open mirror `DownloadsDestination` (offline detail/collection routes via a private `classicDownloadedScreen` copy — `downloadedScreen` is internal to ui-compose — album → `musicScreens.open`, else `playDownloaded`; tracks → `musicScreens.playDownloaded`).
+- `ClassicShell.kt` — entryProvider now: Home, Libraries, Explore, Search, Downloads → classic; everything else still `RouteContent`.
+- All three screens drive 3.0 stores only (`app.explore(route)`, `app.search()`, `app.downloadsStore()`); no shared/ or ui-compose changes — additive-only was not needed, no new accessors.
+
+## Build outcomes (5090, /home/hermes/plezy-build)
+- Explore/Search, attempt 1 at `8982f9a`: BUILD FAILED — `items(IntRange)` in the skeleton shelf loop (LazyListScope wants a count or a List) and a lambda inferred `(MediaCardUi) -> Unit?` for `onMenu`; `107bf0b` also corrected the `RemoteImage` import to `com.edde746.plezy.ui.image` and typed `openCard`/card pairs while inspecting the same file.
+- Explore/Search, attempt 2 at `1d41e24` (fix-forward): **BUILD SUCCESSFUL** (`:app-android:packageDebug`).
+- Downloads, attempt 1 at `eec3a69`: BUILD FAILED — `Artwork` unresolved (it lives in `com.edde746.plezy.image`, not `presentation.browse`).
+- Downloads, attempt 2 at `e50ed4a` (fix-forward): **BUILD SUCCESSFUL in 25s**.
+- End gate `:ui-classic:testAndroidHostTest`: **BUILD SUCCESSFUL**, test report: `ClassicTabsTest` tests=10, failures+errors=0.
+
+## Store gaps / deviations
+- No shared/ additions; every store member used already existed (`DownloadsStore.select/toggle/perform/retryFailed/performFolder/card/artworkOf/messageShown/showBackgroundDetails/options`, `DownloadsTabOptions.selectGrouping/selectSort/clearSort/resetFilters/setUnwatchedFilter/toggleLibraryFilterValue`, `libraryFilterValues`, `isDownloadsFolder`, `downloadsFolderMenuEntries`).
+- `downloadedScreen()` is internal to ui-compose → classic carries a private `classicDownloadedScreen` copy (accepted in the P3b brief).
+- Classic Downloads always draws the poster grid, ignoring `appearance.viewMode` LIST (accepted deviation).
+- The Downloads filters are one flat `MenuChip` menu (Clear all, Unwatched toggle, one choice per library holding downloads) instead of 2.26's multi-page option sheet — `MenuChoice` has no submenus (accepted deviation). Library-filter exclusion (`setLibraryFilterExcluded`) is therefore not reachable from the classic screen yet.
+- Explore: no source logos in the switcher and no pull-to-refresh (2.26 widgets with no 3.0 equivalent; as flagged in P3a style).
+- P3a's deferred Libraries chips/alphabet bar/search/shuffle and folder Play/Shuffle menu were NOT picked up in P3b (scope was Explore/Search/Downloads); they remain open for a later pass.
+- New i18n strings: none (existing `explore.*`, `search.*`, `downloads.*`, `libraries.*`, `common.*` covered everything).
