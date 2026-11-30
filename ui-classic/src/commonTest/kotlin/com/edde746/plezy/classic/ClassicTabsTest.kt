@@ -77,16 +77,14 @@ class ClassicTabsTest {
 
     @Test
     fun liveTvScreensHighlightTheLiveTvTab() {
-        val shown = ClassicTabs.visible(online, hasLiveTv = true, offline = false)
-        val highlighted = ClassicTabs.highlighted(listOf(Route.Home, Route.LiveTv), shown)
+        val highlighted = ClassicTabs.highlighted(listOf(Route.Home, Route.LiveTv), online)
         assertEquals(ClassicTab.LIVE_TV, highlighted)
     }
 
     @Test
     fun pushedScreensHighlightTheirDestinationAsThreesOwnDoes() {
-        val shown = ClassicTabs.visible(online, hasLiveTv = true, offline = false)
-        val highlighted = ClassicTabs.highlighted(listOf(Route.Home, Route.Search), shown)
+        val highlighted = ClassicTabs.highlighted(listOf(Route.Home, Route.Search), online)
         assertEquals(ClassicTab.SEARCH, highlighted)
-        assertTrue(ClassicTab.HOME in shown)
+        assertTrue(ClassicTab.HOME in ClassicTabs.visible(online, hasLiveTv = true, offline = false))
     }
 }
