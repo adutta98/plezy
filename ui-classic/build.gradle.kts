@@ -5,11 +5,15 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 // settings.gradle.kts includes this module only when plezy.android is on, so its Android target is always applied.
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
-    alias(libs.plugins.android.kmp.library)
+    alias(libs.plugins.android.kmp.library) apply false
     alias(libs.plugins.compose.multiplatform)
     alias(libs.plugins.kotlin.compose)
-    alias(libs.plugins.android.lint)
 }
+
+// Lint comes through apply(), as in ui-compose/build.gradle.kts: alias-ing it here too asks the plugin portal for a
+// version of a plugin already on the classpath with an unknown one, which Gradle refuses.
+apply(plugin = libs.plugins.android.kmp.library.get().pluginId)
+apply(plugin = libs.plugins.android.lint.get().pluginId)
 
 kotlin {
     jvmToolchain(27)
