@@ -23,6 +23,8 @@ kotlin {
         compileSdk = 37
         minSdk = 25
         compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
+        // The module's only target is Android, so its commonTest runs as the host's unit test (testDebugUnitTest).
+        withHostTest {}
     }
 
     sourceSets {
