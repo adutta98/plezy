@@ -81,3 +81,29 @@ Commits: `8982f9a` feat(ui-classic): classic Explore + Search screens (+ fix-for
 - Explore: no source logos in the switcher and no pull-to-refresh (2.26 widgets with no 3.0 equivalent; as flagged in P3a style).
 - P3a's deferred Libraries chips/alphabet bar/search/shuffle and folder Play/Shuffle menu were NOT picked up in P3b (scope was Explore/Search/Downloads); they remain open for a later pass.
 - New i18n strings: none (existing `explore.*`, `search.*`, `downloads.*`, `libraries.*`, `common.*` covered everything).
+
+# P3c — classic Live TV + Libraries deferred details (implementer seat)
+
+Commits: `8a759b6` feat(ui-classic): classic Live TV screen (+ fix-forward `cefe59f`), `d7815f2` feat(ui-classic): Libraries filters, sort, alphabet, search, shuffle (+ fix-forwards `4feace7`, `071e178`).
+
+## What landed
+- `ClassicLiveTv.kt` / `ClassicLiveTvSheets.kt` / `ClassicGuide.kt` — the three files a prior run left untracked, now fixed, compiled and committed: the 2.26 Live TV layout over the 3.0 `LiveTvStore` surface (`LiveTvState` guideEmpty/favoritesEmpty/search/reorder/actions, `LiveTvAction` + `perform`, `selectSearchChannel/Program`, `moveFavorite/removeFavorite`), the record-setting sheets (`RecordSettingRow` shapes over the store's rows), and the what's-on guide (`GuideDayChoice.label/epochDay/selected`, `GuideTimeSlot.label`). `liveTvArtwork` is internal to ui-compose → the screen carries a private one-line classic copy over `app.servers.store::client` + `Artwork.of(ServerId.tryParse(...))`.
+- `ClassicShell.kt` — entryProvider now also routes `Route.LiveTv` → `ClassicLiveTv` (the shell already pushes LiveTV over Home via `openLiveTv()`); everything else still `RouteContent`.
+- `ClassicLibraries.kt` — the P3a/P3b deferred details: filter + sort chips and the grouping control in the browse header (`MenuChip`/`ChoiceMenu` over `browse.options`, `FilterEditorKind` rows and `BooleanFilterRow` inside a `PlezySheet` filter editor), an in-header search field (`browse.setSearch`), the alphabet jump bar down the grid's end with the active letter tracked (`state.alphaLetters/currentLetter`, `browse.selectLetter`, `browse.jumps` → `grid.scrollToItem`) plus the `filterLetter` chip that clears it (`browse.clearLetter`), the shuffle header action (`state.canShuffle` → `store.shuffle`), and folder rows ending in Play/Shuffle with a long-press `ItemMenu` (`store.canPlayFolders`, `store.playFolder(id, shuffle)`).
+- All screens drive 3.0 stores only; no shared/ or ui-compose changes — additive-only was not needed, no new accessors.
+
+## Build outcomes (5090, /home/hermes/plezy-build)
+- LiveTV, attempt 1 at `8a759b6`: BUILD FAILED — missing `setValue` import, a `sectionSpacing` receiver used outside the grid scope, and a nullable lambda passed to non-null `PlezySurface.onClick`.
+- LiveTV, attempt 2 at `cefe59f` (fix-forward): **BUILD SUCCESSFUL** (`:app-android:packageDebug`).
+- Libraries, attempt 1 at `d7815f2`: BUILD FAILED — smart-cast on `state.emptyLetter`, missing `verticalScroll` import, grid item `y` unresolved, `scrollToItem` (suspend) called from a non-suspend `clickable`.
+- Libraries, attempt 2 at `4feace7`: BUILD FAILED — `LazyGridItemInfo` has no `offsetY` member either; hand-rolled row/column counting was the wrong approach.
+- Libraries, attempt 3 at `071e178` (fix-forward): **BUILD SUCCESSFUL in 26s**. The grid now reports layout with 3.0's own `screenGeometry` expression (`maxSpan` × viewportHeight/(cellHeight+spacing)), plus `visibleRange` and `setScrolling` wired as 3.0's `PagedItemsGrid` does.
+- End gate `:ui-classic:testAndroidHostTest`: **BUILD SUCCESSFUL**, test report: tests=10, skipped=0, failures=0, errors=0.
+
+## Store gaps / deviations
+- No shared/ additions: `alphaLetters/currentLetter/filterLetter/jumps/selectLetter/setLayout/setScrolling/visibleRange/canShuffle/shuffle/canPlayFolders/playFolder` and the whole LiveTV surface already existed.
+- `PagedItemsGrid` is internal to ui-compose → the classic grid stays a `MediaGrid` with the alphabet bar, geometry reporting and jump handling replicated in `ClassicItemsGrid` (3.0's `screenGeometry` formula copied verbatim, reach=0 since classic is touch-first).
+- The alphabet bar is a plain end-column letter list (scroll on tap); no 300 ms eased `AlphaJumper` animation (that jumper is internal to ui-compose; accepted deviation).
+- The filter editor is one `PlezySheet` listing all of the library's `LibraryFilter`s as `FilterEditorKind` rows — 2.26's paged filter UI is flattened (same accepted shape as P3b's Downloads filters).
+- LiveTV: the three prior-run files kept their 2.26-layout choices; only compile fixes (`cefe59f`) were applied — no design rework.
+- New i18n strings: none (existing `libraries.*`, `livetv.*`, `common.*` covered everything).
