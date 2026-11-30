@@ -156,3 +156,46 @@ answered Player); it adds that branch and switches the transport row's step butt
 `:app-android:packageDebug` **BUILD SUCCESSFUL in 25s**; `:ui-classic:testAndroidHostTest` **BUILD SUCCESSFUL**,
 tests=10 skipped=0 failures=0 errors=0. The wider P3d2 overlay set listed above (menus, gestures, scrub preview,
 PiP/Watch-Together) remains open.
+
+## P3d3 (same seat, third commit) — classic player menus
+`4417a2c` feat(ui-classic): classic player menus — `state.menu` (the public `PlayerMenu` model) now renders on the
+classic screen as a new `ClassicPlayerMenus`: 3.0's `PlayerMenuSheet`/`PlayerMenuPanel` are internal to ui-compose, so
+the sheet is rebuilt on the public components (`PlezySheet`, `SheetOption`, `GroupHeader`, `Badge`, `ConfirmDialog`,
+`PlezyToggleSurface`/`RowSwitch`). Every page of the model is covered — audio (source tracks while transcoding, the
+audio settings and delay), subtitles (second-subtitle long press, More subtitles, the language pages, the subtitle
+search with the store's debounce and the keyboard's Search), speed + custom speed (slider on the model's step grid,
+Normal), both delays (slider + −/+ + Reset), options (page rows, switches, read-only rows, Lock screen), sleep timer
+(banner: text, extend, Cancel), shaders (delete asks via `ConfirmDialog`, import through `PlezyPlatform.openFile`),
+versions/qualities (headings when both show), chapters, queue (text rows), file info (`FileInfoSections.page` cards
+rendered flat), and the empty-state messages (`noChaptersAvailable`/`noQueueItems`/`noAudioDevicesAvailable`).
+Entry points: the transport row grows subtitle/audio buttons (shown with the store's `showsSubtitleMenu`/
+`showsAudioMenu`) and a settings button; the sheet opens whenever `state.menu != null` and sends `CloseMenu`/`Back`.
+No shared/ change (additive-only never triggered — the whole model surface was already public); ui-compose untouched.
+
+### Build outcomes (5090, /home/hermes/plezy-build)
+- Attempt 1 at `4417a2c`: BUILD FAILED — `Modifier.weight` in `MenuList` unresolved (no `ColumnScope`).
+- Attempt 2 at `6c17332` (fix-forward): the menu pages take the sheet's `ColumnScope`; **BUILD SUCCESSFUL in 26s**
+  (`:app-android:packageDebug`).
+- End gate `:ui-classic:testAndroidHostTest`: **BUILD SUCCESSFUL**, test report: tests=10, skipped=0, failures=0, errors=0.
+
+### Deviations from 3.0's menu (classic skin)
+- No focus management (no `initialFocus`/`menuItem` probes; one `classic.player.menu` probe only), no centred-list
+  auto-scroll to the selected track, no edge fades, no `layoutProbe` harness names under `player.*`.
+- Delay/speed: plain `Slider` + tap −/+ — 3.0's held-repeat `RepeatButton` and `StepSlider` are internal; the slider
+  dispatches `Set…Delay`/`SetSpeed` as it moves (the store is the source of truth).
+- `use24HourClock()` is internal to ui-compose — file info always renders on the 24-hour clock.
+- Chapter/queue rows are text-only (no `RemoteImage` thumbnails / now-playing mark).
+- Subtitle rows' second action is the long press only (`menuGestures` — held Select, right-click — is internal);
+  the forced/"2" badges are plain `Badge`s (no `SecondBadge` semantics).
+- Options list: the moved-top-bar rows (rotation lock, fit, PiP) are skipped — `LocalMovedBarButtons` is internal; the
+  `lockLabel` row is kept. The `WATCH_TOGETHER` row is filtered out and `WATCH_TOGETHER`/`CONTENT_STRIP` pages render
+  title-only (classic has no entry for them); `TRACKS` mirrors 3.0's `Unit` (the player opens Audio and Subtitles).
+- Subtitle search: language list expands in place of the entries; the searching state shows a text line, and a
+  downloading result can't dim (`SheetOption` has no `enabled`).
+
+### P4 candidates (capabilities unreachable from the classic skin today)
+- Watch Together's session sheet (`PlayerWatchUi`/`WatchCommand` rendering) — reachable only through a still-3.0 player.
+- The chapters-and-queue strip (`CONTENT_STRIP`) with its tabs, and its swipe/D-pad entry.
+- The moved top-bar buttons surface (rotation lock, video fit, PiP, screen lock) as a public component.
+- Chapter/queue thumbnails and the now-playing mark; scrub preview art (`ScrubState.frame`); gestures (double-tap
+  skip, edge brightness/volume, pinch zoom, hold-to-speed); PiP; always-on-top.
