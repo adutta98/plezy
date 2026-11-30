@@ -80,6 +80,7 @@ fun ClassicShell(app: AppSession) {
                                     Route.Search -> ClassicSearch(app, route)
                                     Route.Downloads -> ClassicDownloads(app)
                                     Route.LiveTv -> ClassicLiveTv(app)
+                                    Route.Player -> ClassicPlayer(app)
                                     else -> RouteContent(app, route)
                                 }
                             }

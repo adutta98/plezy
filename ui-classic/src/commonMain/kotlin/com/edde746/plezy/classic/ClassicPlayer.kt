@@ -144,14 +144,14 @@ private fun ControlsRow(state: PlayerUiState, timeline: TimelineState, modifier:
 /** 2.26's transport: back 10, play/pause, forward 10; the series' episode buttons where the store has them. */
 @Composable
 private fun TransportRow(state: PlayerUiState, modifier: Modifier, send: (PlayerCommand) -> Unit) {
-    val step = state.seekSeconds.toDouble()
     Row(modifier, horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
         state.episodes?.takeIf { it.previous }?.let {
             Icon(PlezyIcons.SkipPrevious, it.previousLabel, tint = Color.White, modifier = Modifier.size(36.dp).clickable { send(PlayerCommand.PreviousEpisode) })
         }
         if (state.showsSeekButtons) {
             Spacer(Modifier.width(24.dp))
-            Icon(PlezyIcons.FastRewind, "rewind", tint = Color.White, modifier = Modifier.size(40.dp).clickable { send(PlayerCommand.SeekBy(-step)) })
+            // The store's own skip burst (its step, badge on repeats), as 3.0's buttons and the OS controls use.
+            Icon(PlezyIcons.FastRewind, "rewind", tint = Color.White, modifier = Modifier.size(40.dp).clickable { send(PlayerCommand.Skip(forward = false)) })
         }
         Spacer(Modifier.width(32.dp))
         val toggle = if (state.paused) PlayerCommand.Play else PlayerCommand.Pause
@@ -163,7 +163,7 @@ private fun TransportRow(state: PlayerUiState, modifier: Modifier, send: (Player
         )
         Spacer(Modifier.width(32.dp))
         if (state.showsSeekButtons) {
-            Icon(PlezyIcons.FastForward, "forward", tint = Color.White, modifier = Modifier.size(40.dp).clickable { send(PlayerCommand.SeekBy(step)) })
+            Icon(PlezyIcons.FastForward, "forward", tint = Color.White, modifier = Modifier.size(40.dp).clickable { send(PlayerCommand.Skip(forward = true)) })
         }
         state.episodes?.takeIf { it.next }?.let {
             Spacer(Modifier.width(24.dp))
