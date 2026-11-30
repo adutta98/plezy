@@ -147,3 +147,12 @@ rendering yet:
   preview exact).
 P3d2 = that overlay set (menus + prompts + scrub preview + gestures), each still via the existing store surface;
 flag an accessor only if one proves missing.
+
+## P3d2 (same seat, second commit)
+`fe29502` feat(ui-classic): classic player (P3d2): the P3d1 commit had defined `ClassicPlayer` but never added the
+`Route.Player -> ClassicPlayer` branch to the shell's entryProvider (the player was dead code — `RouteContent` still
+answered Player); it adds that branch and switches the transport row's step buttons from `SeekBy(±seekSeconds)` to
+`PlayerCommand.Skip(forward)`, the store's own burst step the OS controls use. Gates at `fe29502`:
+`:app-android:packageDebug` **BUILD SUCCESSFUL in 25s**; `:ui-classic:testAndroidHostTest` **BUILD SUCCESSFUL**,
+tests=10 skipped=0 failures=0 errors=0. The wider P3d2 overlay set listed above (menus, gestures, scrub preview,
+PiP/Watch-Together) remains open.
