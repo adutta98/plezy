@@ -14,11 +14,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -32,6 +33,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -43,6 +45,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.launch
 import com.edde746.plezy.app.AppSession
 import com.edde746.plezy.model.FilterEditorKind
 import com.edde746.plezy.model.LibraryFilter
@@ -239,7 +242,7 @@ private fun ClassicBrowseTab(store: LibrariesScreenStore, browse: LibraryBrowseS
                 state.grouping == BrowseGrouping.FOLDERS -> ClassicFolderList(store, browse, state)
                 state.load == LoadState.LOADING -> LoadingState()
                 state.load == LoadState.EMPTY && state.emptyLetter != null ->
-                    EmptyState(T.libraries.noTitlesStartWith(state.emptyLetter), icon = PlezyIcons.SearchOff)
+                    EmptyState(T.libraries.noTitlesStartWith(state.emptyLetter.orEmpty()), icon = PlezyIcons.SearchOff)
                 state.load == LoadState.EMPTY && state.filtersActive ->
                     EmptyState(T.libraries.noItemsMatchFilters, icon = PlezyIcons.FilterAlt) {
                         PlezyButton(T.libraries.resetFilters, onClick = { browse.applyFilters(emptyList()) }, icon = PlezyIcons.ClearAll)
@@ -395,14 +398,15 @@ private fun ClassicOptionRow(label: String, selected: Boolean, sub: String? = nu
 @Composable
 private fun ClassicItemsGrid(state: BrowseUiState, browse: LibraryBrowseStore, store: LibrariesScreenStore) {
     val grid = rememberLazyGridState()
+    val scope = rememberCoroutineScope()
     LaunchedEffect(browse, grid) {
         snapshotFlow { grid.layoutInfo.visibleItemsInfo }.collect { shown ->
             if (shown.isNotEmpty()) {
                 browse.visibleRange(shown.first().index, shown.size)
-                val firstRow = shown.first().y
+                val firstRow = shown.first().offsetY
                 browse.setLayout(
-                    shown.count { it.y == firstRow }.coerceAtLeast(1),
-                    shown.map { it.y }.distinct().size.coerceAtLeast(1),
+                    shown.count { it.offsetY == firstRow }.coerceAtLeast(1),
+                    shown.map { it.offsetY }.distinct().size.coerceAtLeast(1),
                 )
             }
         }
@@ -428,7 +432,7 @@ private fun ClassicItemsGrid(state: BrowseUiState, browse: LibraryBrowseStore, s
                         letter,
                         style = MaterialTheme.typography.labelSmall,
                         color = if (letter == state.currentLetter) MaterialTheme.colorScheme.primary else PlezyColors.TextMuted,
-                        modifier = Modifier.clickable { browse.selectLetter(letter)?.let { grid.scrollToItem(it) } }.padding(horizontal = 6.dp, vertical = 1.dp),
+                        modifier = Modifier.clickable { browse.selectLetter(letter)?.let { scope.launch { grid.scrollToItem(it) } } }.padding(horizontal = 6.dp, vertical = 1.dp),
                     )
                 }
             }
