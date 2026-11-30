@@ -76,6 +76,8 @@ fun ClassicShell(app: AppSession) {
                                 when (route) {
                                     Route.Home -> ClassicHome(app, route)
                                     Route.Libraries -> ClassicLibraries(app, route)
+                                    Route.Explore -> ClassicExplore(app, route)
+                                    Route.Search -> ClassicSearch(app, route)
                                     else -> RouteContent(app, route)
                                 }
                             }
