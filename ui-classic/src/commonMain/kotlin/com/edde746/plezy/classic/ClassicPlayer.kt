@@ -65,10 +65,11 @@ fun ClassicPlayer(app: AppSession) {
                     Spacer(Modifier.weight(1f))
                     if (state.error != null) {
                         // The failed playback: its message and the store's buttons, as 3.0's player shows them.
+                        val error = state.error
                         Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(state.error.title, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
-                            Text(state.error.message, color = Color.White.copy(alpha = 0.7f), fontSize = 14.sp)
-                            state.error.buttons.forEach { button ->
+                            Text(error.title, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                            Text(error.message, color = Color.White.copy(alpha = 0.7f), fontSize = 14.sp)
+                            error.buttons.forEach { button ->
                                 Text(
                                     button.label,
                                     color = MaterialTheme.colorScheme.primary,
