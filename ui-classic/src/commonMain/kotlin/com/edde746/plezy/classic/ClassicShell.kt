@@ -75,6 +75,7 @@ fun ClassicShell(app: AppSession) {
                                 // The classic screens land one by one (P3); everything else keeps 3.0's own.
                                 when (route) {
                                     Route.Home -> ClassicHome(app, route)
+                                    Route.Libraries -> ClassicLibraries(app, route)
                                     else -> RouteContent(app, route)
                                 }
                             }

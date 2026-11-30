@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import com.edde746.plezy.app.AppSession
 import com.edde746.plezy.presentation.browse.HubUi
 import com.edde746.plezy.presentation.browse.LoadState
+import com.edde746.plezy.presentation.browse.MediaCardUi
 import com.edde746.plezy.presentation.home.HomeStore
 import com.edde746.plezy.presentation.navigation.Route
 import com.edde746.plezy.strings.T
@@ -86,7 +87,7 @@ fun ClassicHome(app: AppSession, route: Route) {
             ) {
                 val cw = state.continueWatching
                 when {
-                    cw != null -> item(key = "cw") { ClassicHubRow(store, cw) }
+                    cw != null -> item(key = "cw") { ClassicHubRow(cw, { store.open(cw.id, it.id) }, { store.menu(cw.id, it.id) }, { store.openHub(cw.id) }) }
                     state.load == LoadState.LOADING -> items(LOADING_SHELVES, key = { index -> "loading$index" }) {
                         LoadingShelf(T.discover.continueWatching, shape = state.loadingShape)
                     }
@@ -104,7 +105,7 @@ fun ClassicHome(app: AppSession, route: Route) {
                     }
                     else -> {
                         itemsIndexed(state.hubs, key = { _, hub -> hub.id }, contentType = { _, _ -> "shelf" }) { _, hub ->
-                            ClassicHubRow(store, hub)
+                            ClassicHubRow(hub, { store.open(hub.id, it.id) }, { store.menu(hub.id, it.id) }, { store.openHub(hub.id) })
                         }
                         if (state.hubsLoading) items(LOADING_SHELVES, key = { index -> "hubs-loading$index" }) { LoadingShelf("") }
                     }
@@ -120,11 +121,16 @@ fun ClassicHome(app: AppSession, route: Route) {
 /**
  * One hub as 2.26's HubSection: the heading carries the hub's icon before its title (3.0's [HubRow] heading has none),
  * the server after it, and the row ends in [SeeAllCard] wherever it has more — on 2.26's phone layout the card is the
- * row's only View All, whatever the device.
+ * row's only View All, whatever the device. Shared by the classic Home and Libraries' Recommended tab.
  */
 @Composable
-private fun ClassicHubRow(store: HomeStore, hub: HubUi) {
-    val viewAll = if (hub.more) ({ store.openHub(hub.id) }) else null
+internal fun ClassicHubRow(
+    hub: HubUi,
+    onOpen: (MediaCardUi) -> Unit,
+    onMenu: (MediaCardUi) -> Unit,
+    onViewAll: (() -> Unit)?,
+) {
+    val viewAll = if (hub.more) onViewAll else null
     ShelfRow(
         title = hub.title,
         items = hub.items,
@@ -149,9 +155,9 @@ private fun ClassicHubRow(store: HomeStore, hub: HubUi) {
     ) { _, card ->
         PosterCard(
             card,
-            onClick = { store.open(hub.id, card.id) },
+            onClick = { onOpen(card) },
             shape = hub.shape,
-            onLongClick = { store.menu(hub.id, card.id) },
+            onLongClick = { onMenu(card) },
         )
     }
 }
