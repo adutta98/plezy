@@ -55,7 +55,7 @@ object ClassicTabs {
      */
     fun startup(visible: List<ClassicTab>, offline: Boolean, preferred: Startup?): ClassicTab {
         if (offline && ClassicTab.DOWNLOADS in visible) return ClassicTab.DOWNLOADS
-        val wanted = preferred?.let { p -> if (p.screen == Route.LiveTv) ClassicTab.LIVE_TV else of(p.destination) }
+        val wanted = preferred?.let { p -> if (p.screen == Route.LiveTv) ClassicTab.LIVE_TV else ClassicTab.of(p.destination) }
         return wanted?.takeIf { it in visible } ?: visible.first()
     }
 
@@ -67,7 +67,7 @@ object ClassicTabs {
         screens.asReversed().firstNotNullOfOrNull { route ->
             when (route) {
                 Route.LiveTv, is Route.LiveTvShowSchedule -> ClassicTab.LIVE_TV
-                else -> TopLevelDestination.owner(route)?.let(::of)?.takeIf { it.destination in shown }
+                else -> TopLevelDestination.owner(route)?.let { ClassicTab.of(it) }?.takeIf { it.destination in shown }
             }
         }
 }

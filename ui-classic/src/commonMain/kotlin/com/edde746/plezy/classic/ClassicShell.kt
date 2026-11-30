@@ -12,6 +12,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.ui.NavDisplay
 import com.edde746.plezy.app.AppSession
 import com.edde746.plezy.presentation.navigation.BackStackLayout
@@ -69,8 +70,10 @@ fun ClassicShell(app: AppSession) {
                     modifier = Modifier.fillMaxSize(),
                     onBack = { app.navigator.back() },
                     entryProvider = { route ->
-                        Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-                            RouteContent(app, route)
+                        NavEntry(route) {
+                            Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+                                RouteContent(app, route)
+                            }
                         }
                     },
                 )
