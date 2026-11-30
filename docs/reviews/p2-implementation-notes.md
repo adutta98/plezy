@@ -107,3 +107,43 @@ Commits: `8a759b6` feat(ui-classic): classic Live TV screen (+ fix-forward `cefe
 - The filter editor is one `PlezySheet` listing all of the library's `LibraryFilter`s as `FilterEditorKind` rows — 2.26's paged filter UI is flattened (same accepted shape as P3b's Downloads filters).
 - LiveTV: the three prior-run files kept their 2.26-layout choices; only compile fixes (`cefe59f`) were applied — no design rework.
 - New i18n strings: none (existing `libraries.*`, `livetv.*`, `common.*` covered everything).
+
+# P3d — classic player (implementer seat)
+
+Commits: `46f6131` feat(ui-classic): classic player (P3d1) (+ fix-forwards `8eb49c3`, `45a67a5`).
+
+## Architecture decision
+The real classic player, NOT the accepted 3.0-PlayerScreen fallback: the video surface is reachable from
+ui-classic without touching ui-compose — `PlayerRoute` renders it via `LocalPlezyPlatform.current.VideoSurface(engine,
+modifier)`, and `AppSession.player` (the current `ActivePlayback`: store, config, engine) is public. So `ClassicPlayer.kt`
+renders 2.26's mobile control layout — title row (Back + title/subtitle), scrub bar with position/duration, transport row
+(skip-previous / back-step / play-pause / forward-step / skip-next) — over 3.0's `PlayerStore`: the store owns every
+decision (`state`/`timeline` flows in, `PlayerCommand`s out). No ui-compose change; no shared/ change (additive-only
+never triggered — the whole surface, incl. `ShowControls`, `ScrubTo`/`CommitScrub`, `Skip(forward)`, episode commands,
+`PlayerPrompt`, `ErrorState.buttons`, already existed). `ClassicShell` entryProvider routes `Route.Player` →
+`ClassicPlayer`; chrome stays hidden for Player/NowPlaying as before, and `Route.NowPlaying` keeps 3.0's own.
+
+## Build outcomes (5090, /home/hermes/plezy-build)
+- Attempt 1 at `46f6131`: BUILD FAILED — smart-cast on `state.error` (cross-module public property), `onDragStopped`
+  not a parameter of this Material3 `Slider`, an `it` unresolved in the drag lambda.
+- Attempt 2 at `8eb49c3`: BUILD FAILED — the smart-cast fix landed below the null check instead of above it; Slider
+  still used `onDragStopped`.
+- Attempt 3 at `45a67a5` (fix-forward): **BUILD SUCCESSFUL in 26s** (`:app-android:packageDebug`).
+- End gate `:ui-classic:testAndroidHostTest`: **BUILD SUCCESSFUL**, test report: tests=10, skipped=0, failures=0, errors=0.
+
+## Scope kept / P3d2 open
+P3d1 kept the store's own chrome visibility (`controlsVisible` gates the overlay; a video tap sends `ShowControls`)
+and the error/prompt/loading states, but left 2.26's peripheral player features on the store side with no classic
+rendering yet:
+- menus (tracks, subtitles, speed, versions, options) — `state.menu`/`PlayerMenu` sheets are 3.0's, not drawn by the
+  classic screen (a `menu != null` state currently shows nothing classic);
+- touch gestures (double-tap skip badges, edge brightness/volume swipes, pinch zoom, hold-to-speed) — input plumbing
+  (`onInput`, `playerTouch`) stays 3.0's;
+- PiP button, Watch Together pill/prompts, sleep timer's still-watching card, chapter/queue strip, playback info,
+  lock/fullscreen buttons;
+- scrub preview art (`ScrubState.frame`) and the hover tooltip; the classic bar is a plain 0–1 `Slider` wired to
+  `ScrubTo`/`CommitScrub` (its thumb can track `timeline.scrub.progress`, but `progressNow()` re-reads each frame and
+  a slider's own drag state competes — P3d2 should hand-roll the 2.26 bar like 3.0's `Scrubber` view to make the
+  preview exact).
+P3d2 = that overlay set (menus + prompts + scrub preview + gestures), each still via the existing store surface;
+flag an accessor only if one proves missing.
