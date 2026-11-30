@@ -63,9 +63,9 @@ fun ClassicPlayer(app: AppSession) {
                 Column(Modifier.fillMaxSize()) {
                     TitleRow(state, Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) { store.dispatch(PlayerCommand.Back) }
                     Spacer(Modifier.weight(1f))
-                    if (state.error != null) {
+                    val error = state.error
+                    if (error != null) {
                         // The failed playback: its message and the store's buttons, as 3.0's player shows them.
-                        val error = state.error
                         Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(error.title, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
                             Text(error.message, color = Color.White.copy(alpha = 0.7f), fontSize = 14.sp)
@@ -131,8 +131,9 @@ private fun ControlsRow(state: PlayerUiState, timeline: TimelineState, modifier:
         val canScrub = state.canSeek
         Slider(
             value = timeline.scrub?.progress ?: timeline.progressNow().coerceIn(0f, 1f),
-            onValueChange = { if (canScrub) send(PlayerCommand.ScrubTo(it.toDouble())) },
-            onDragStopped = { if (canScrub) send(PlayerCommand.CommitScrub) },
+            onValueChange = { v -> if (canScrub) send(PlayerCommand.ScrubTo(v.toDouble())) },
+            onValueChangeFinished = { if (canScrub) send(PlayerCommand.CommitScrub) },
+            valueRange = 0f..1f,
             enabled = canScrub,
             modifier = Modifier.weight(1f).padding(horizontal = 12.dp),
         )
