@@ -98,7 +98,7 @@ fun ClassicExplore(app: AppSession, route: Route) {
     val openCard: (MediaCardUi) -> Unit = { card: MediaCardUi ->
         shelfItems.firstOrNull { it.id == card.id }?.catalogItem?.let { actions.open(it) }
     }
-    val openMenu = { card: MediaCardUi ->
+    val openMenu: (MediaCardUi) -> Unit = { card: MediaCardUi ->
         shelfItems.firstOrNull { it.id == card.id }?.catalogItem?.let { menu.open(it, card.id) }
     }
     CatalogMenuHostClassic(menu, actions, { message = it }) {
@@ -210,4 +210,4 @@ private fun CatalogMenuHostClassic(
 
 private val CLASSIC_POSTER_WIDTH = 200.dp
 
-private val CLASSIC_LOADING_SHELVES = 0 until 4
+private val CLASSIC_LOADING_SHELVES = (0 until 4).toList()
