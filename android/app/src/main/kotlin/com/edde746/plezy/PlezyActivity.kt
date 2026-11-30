@@ -175,11 +175,11 @@ class PlezyActivity : ComponentActivity() {
                 if (product != null && mode == UiMode.CLASSIC) { app -> ClassicShell(app) } else null
             val firstRun: (@Composable () -> Unit)? = if (product != null && modeRead && mode == null) {
                 {
-                    FirstRunUiChoice { chosen ->
+                    FirstRunUiChoice(onPick = { chosen ->
                         boot?.let { boot ->
                             lifecycleScope.launch { boot.graph.data.deviceSettings.set(AppSettings.uiMode, chosen) }
                         }
-                    }
+                    })
                 }
             } else null
             InterceptPlatformTextInput(UnaskedFocusActions) {
